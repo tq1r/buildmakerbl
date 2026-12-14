@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useBuild } from './state/BuildContext';
 import { ClanPanel } from './components/ClanPanel';
-import { PathPanel } from './components/PathPanel';
 import { MovePanel } from './components/MovePanel';
+import { SkillTreePanel } from './components/SkillTreePanel';
 import { ModePanel } from './components/ModePanel';
 import { TraitPanel } from './components/TraitPanel';
 import { WeaponPanel } from './components/WeaponPanel';
@@ -56,8 +56,8 @@ export default function App() {
 
         <main className="panel-area">
           {tab === 'clans' && <ClanPanel />}
-          {tab === 'paths' && <PathPanel />}
-          {tab === 'jutsu' && <MovePanel />}
+        {tab === 'paths' && <SkillTreePanel />}
+        {tab === 'jutsu' && <MovePanel />}
           {tab === 'modes' && <ModePanel />}
           {tab === 'traits' && <TraitPanel />}
           {tab === 'weapons' && <WeaponPanel />}

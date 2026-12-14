@@ -12,6 +12,8 @@ import type { BuildState, SavedBuild, ValidationIssue, BudgetTotals } from '../t
 import { buildFromHash, shareUrl, writeHash } from './codec';
 import { computeTotals, validate } from './validation';
 import { deleteBuild, loadSavedBuilds, saveBuild } from './storage';
+import { moveById } from '../data/moves';
+import { ancestorsOf, descendantsOf } from '../data/skillTree';
 
 const EMPTY_BUILD: BuildState = {
   name: 'Untitled build',
@@ -24,12 +26,16 @@ const EMPTY_BUILD: BuildState = {
   weapon: null,
 };
 
+const LAST_KEY = 'bloodlines-last-v1';
+
 export type BuildAction =
   | { type: 'setName'; name: string }
   | { type: 'setClan'; id: string | null }
   | { type: 'togglePath'; id: string }
   | { type: 'addPath'; id: string }
   | { type: 'toggleMove'; id: string }
+  | { type: 'applyTreeChange'; addPaths: string[]; addMoves: string[]; removePaths: string[]; removeMoves: string[] }
+  | { type: 'clearTree' }
   | { type: 'toggleMode'; id: string }
   | { type: 'toggleTrait'; id: string }
   | { type: 'toggleFlaw'; id: string }
@@ -40,7 +46,18 @@ export type BuildAction =
 const toggle = (list: string[], id: string): string[] =>
   list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
-function buildReducer(state: BuildState, action: BuildAction): BuildState {
+/**
+ * After removing moves, drop only the branches that *had* moves and now have
+ * none. A branch reserved without moves (summary-panel fix, old saves) is kept.
+ */
+const pruneLostPaths = (before: BuildState, after: BuildState): string[] =>
+  before.paths.filter((p) => {
+    const hadMoves = before.moves.some((m) => moveById(m)?.pathId === p);
+    if (!hadMoves) return true; // reservation — untouched
+    return after.moves.some((m) => moveById(m)?.pathId === p);
+  });
+
+export function buildReducer(state: BuildState, action: BuildAction): BuildState {
   switch (action.type) {
     case 'setName':
       return { ...state, name: action.name };
@@ -52,8 +69,62 @@ function buildReducer(state: BuildState, action: BuildAction): BuildState {
       return state.paths.includes(action.id)
         ? state
         : { ...state, paths: [...state.paths, action.id] };
-    case 'toggleMove':
-      return { ...state, moves: toggle(state.moves, action.id) };
+    case 'toggleMove': {
+      const move = moveById(action.id);
+      if (!move) return state;
+      if (state.moves.includes(action.id)) {
+        // Removing takes the whole subtree below it, then drops branches that
+        // lost every move (reservations without moves are kept).
+        const removeSet = new Set([action.id, ...descendantsOf(action.id)]);
+        const after = { ...state, moves: state.moves.filter((m) => !removeSet.has(m)) };
+        after.paths = pruneLostPaths(state, after);
+        return after;
+      }
+      // Permalock: refuse to add a move that conflicts with one already picked.
+      const conflict = (move.conflictsWith ?? []).find((c) => state.moves.includes(c));
+      if (conflict) return state;
+      // Adding brings the whole prerequisite chain from Substitution.
+      const moves = state.moves.slice();
+      for (const m of [...ancestorsOf(action.id), action.id]) {
+        if (!moves.includes(m)) moves.push(m);
+      }
+      const paths = state.paths.slice();
+      for (const m of moves) {
+        const p = moveById(m)?.pathId;
+        if (p && p !== 'core' && !paths.includes(p)) paths.push(p);
+      }
+      return { ...state, moves, paths };
+    }
+    case 'applyTreeChange': {
+      // Enforce tree semantics regardless of caller: adds pull ancestors,
+      // removes pull descendants.
+      const removeSet = new Set(action.removeMoves);
+      for (const m of action.removeMoves) {
+        for (const d of descendantsOf(m)) removeSet.add(d);
+      }
+      const addSet = new Set(action.addMoves);
+      for (const m of action.addMoves) {
+        for (const a of ancestorsOf(m)) addSet.add(a);
+      }
+      let moves = state.moves.filter((m) => !removeSet.has(m));
+      for (const m of addSet) if (!moves.includes(m)) moves.push(m);
+      const after = { ...state, moves };
+      // Drop branches that lost all their moves (caller's removePaths plus
+      // any branch emptied by this change); reservations without moves stay.
+      const lost = pruneLostPaths(state, after);
+      let paths = state.paths.filter(
+        (p) => !action.removePaths.includes(p) && !lost.includes(p),
+      );
+      // Every selected move must have its branch paid for.
+      for (const m of moves) {
+        const p = moveById(m)?.pathId;
+        if (p && p !== 'core' && !paths.includes(p)) paths.push(p);
+      }
+      return { ...state, moves, paths };
+    }
+    case 'clearTree':
+      // The tree owns every branch cost it granted — clear them together.
+      return { ...state, moves: [], paths: [] };
     case 'toggleMode':
       return { ...state, modes: toggle(state.modes, action.id) };
     case 'toggleTrait':
@@ -87,7 +158,20 @@ interface BuildContextValue {
 
 const BuildContext = createContext<BuildContextValue | null>(null);
 
-const initialState = (): BuildState => buildFromHash() ?? { ...EMPTY_BUILD };
+const loadLast = (): BuildState | null => {
+  try {
+    const raw = localStorage.getItem(LAST_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as BuildState;
+    // Validate the shape loosely — a corrupt blob should not crash startup.
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.moves)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
+const initialState = (): BuildState => buildFromHash() ?? loadLast() ?? { ...EMPTY_BUILD };
 
 export function BuildProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(buildReducer, undefined, initialState);
@@ -97,6 +181,18 @@ export function BuildProvider({ children }: { children: ReactNode }) {
   // Keep the URL hash in sync so the address bar is always shareable.
   useEffect(() => {
     writeHash(state);
+  }, [state]);
+
+  // Autosave the working build so a refresh restores it.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        localStorage.setItem(LAST_KEY, JSON.stringify(state));
+      } catch {
+        /* best effort */
+      }
+    }, 300);
+    return () => window.clearTimeout(t);
   }, [state]);
 
   const totals = useMemo(() => computeTotals(state), [state]);

@@ -9,9 +9,14 @@ link.
 
 - **Clan picker** — all 15 bloodlines with published bonuses, perks and exclusives
   (Otsutsuki's fifth Chakra Shard is applied automatically)
-- **Skill-tree planner** — the 17 shard-funded paths with full costs (Ryo,
-  Fragments, Acumen, scrolls, materials), plus the free Core tree and the five
-  undocumented-cost branches (Asumai, Bow, Genjutsu, Wood, Ice) marked `?`
+- **Interactive skill tree** — the full jutsu graph as a pannable/zoomable
+  canvas (drag, scroll/pinch, **Return** recenters). Click a skill to add it
+  *and everything on the way from Substitution*; click again to drop it with
+  anything branching off. Skills on **red lines** are locked (clan exclusives,
+  the Infusion Time ↔ Gold Infusions permalock, Izanagi) and can't be added.
+  The **Your Build** box totals Ryu, Chakra Shards (4 cap, 5 for Otsutsuki),
+  Fragments, Hearts and quest items, with **Copy Link** and autosave of your
+  last build; branches with unpublished costs are excluded from totals
 - **Budget validation** — Chakra Shard cap (4 / 5), 5,000 Ryo and 1,000 Acumen
   caps, a shopping list of every scroll and material, and age-ups needed
 - **Jutsu browser** — ~140 moves with search, type badges (Skill / Passive /
@@ -31,7 +36,9 @@ npm run dev
 ```
 
 Then open the printed local URL. `npm run build` produces a static bundle in
-`dist/` you can host anywhere (GitHub Pages, Netlify, Cloudflare Pages…).
+`dist/` you can host anywhere (GitHub Pages, Netlify, Cloudflare Pages…), and
+`npm test` runs the skill-tree integration tests (reducer semantics + a jsdom
+render of the tree).
 
 ## Data sources
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useBuild } from '../state/BuildContext';
 import { MOVES } from '../data/moves';
-import { PATHS, pathById } from '../data/paths';
+import { PATHS } from '../data/paths';
 import { clanById } from '../data/clans';
 
 const TYPE_LABEL: Record<string, string> = {
@@ -23,7 +23,7 @@ export function MovePanel() {
       if (q && !m.name.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q))
         return false;
       if (availableOnly) {
-        if (!state.paths.includes(m.pathId)) return false;
+        if (m.pathId !== 'core' && !state.paths.includes(m.pathId)) return false;
         if (m.exclusiveClan && state.clan !== m.exclusiveClan) return false;
       }
       return true;
@@ -40,8 +40,8 @@ export function MovePanel() {
       <div className="section-head">
         <h2>Jutsu &amp; passives</h2>
         <p>
-          {state.moves.length} selected · pick moves from paths you have unlocked. Locked
-          paths show as greyed until you add them in Skill Tree.
+          {state.moves.length} selected · picking a move opens its branch (and the shard
+          cost) automatically — or plan it visually in the Skill Tree.
         </p>
       </div>
 
@@ -68,21 +68,16 @@ export function MovePanel() {
           <div className="move-group" key={path.id}>
             <div className="move-group-head">
               <h3>{path.name}</h3>
-              {!pathSelected && path.shardCost !== 0 && (
-                <button
-                  className="btn tiny"
-                  onClick={() => dispatch({ type: 'addPath', id: path.id })}
-                >
-                  + Add path ({path.shardCost === null ? '?' : `${path.shardCost} shard`})
-                </button>
-              )}
               {pathSelected && <span className="pill pill-ok">path unlocked</span>}
             </div>
             <div className="move-grid">
               {moves.map((m) => {
                 const selected = state.moves.includes(m.id);
                 const clanOk = !m.exclusiveClan || state.clan === m.exclusiveClan;
-                const disabled = !pathSelected || !clanOk;
+                const conflictWith = (m.conflictsWith ?? []).find((c) =>
+                  state.moves.includes(c),
+                );
+                const disabled = !clanOk || Boolean(conflictWith);
                 return (
                   <button
                     key={m.id}
@@ -92,9 +87,11 @@ export function MovePanel() {
                     onClick={() => dispatch({ type: 'toggleMove', id: m.id })}
                     title={
                       disabled
-                        ? !pathSelected
-                          ? `Needs the ${pathById(m.pathId)?.name} path`
-                          : `Needs ${clanById(m.exclusiveClan)?.name}`
+                        ? !clanOk
+                          ? `Needs ${clanById(m.exclusiveClan)?.name}`
+                          : `Permalocked by ${
+                              MOVES.find((x) => x.id === conflictWith)?.name
+                            }`
                         : m.description
                     }
                   >
