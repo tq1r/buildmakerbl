@@ -27,7 +27,9 @@ export function ClanPanel() {
                 <h3>{clan.name}</h3>
                 <div className="card-tags">
                   {clan.eventExclusive && <span className="tag tag-event">Event</span>}
-                  {clan.shardCap && <span className="tag tag-shard">{clan.shardCap} shards</span>}
+                  {clan.shardCap && (
+                    <span className="tag tag-shard">{clan.shardCap} shards — only clan</span>
+                  )}
                 </div>
               </div>
               <p className="muted">{clan.tagline}</p>

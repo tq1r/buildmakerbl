@@ -90,6 +90,9 @@ export function SummaryPanel() {
           cap={totals.shardCap}
           unknown={totals.unknownCostPaths}
         />
+        <p className="muted small">
+          Cap {totals.shardCap === 5 ? '5 — you picked Otsutsuki (the only clan with a fifth Shard)' : '4 — Otsutsuki is the only clan that gets 5'}
+        </p>
         <Meter label="Ryo" used={totals.ryo} cap={totals.ryoCap} />
         <Meter label="Acumen" used={totals.acumen} cap={totals.acumenCap} />
         <Meter label="Chakra Fragments" used={totals.fragments} cap={totals.fragments} suffix=" needed" />

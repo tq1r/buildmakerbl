@@ -36,7 +36,9 @@ export function PathPanel() {
           <strong>
             {totals.shards}/{totals.shardCap} Shards
           </strong>{' '}
-          used, one per age-up. {totals.unknownCostPaths > 0 &&
+          used. Hard cap is <strong>4 Shards</strong>; only <strong>Otsutsuki</strong> gets a
+          fifth. One Chakra Point break (one Shard) per age-up.{' '}
+          {totals.unknownCostPaths > 0 &&
             `${totals.unknownCostPaths} selected branch${totals.unknownCostPaths > 1 ? 'es' : ''} have no published cost.`}
         </p>
       </div>
