@@ -317,5 +317,67 @@ ok(
 );
 ok($('.bsk-build-btns .accent').textContent.includes('Copied'), 'button confirms Copied ✓');
 
+// ── C. Single-page app structure ───────────────────────────────────────
+console.log('C. App = one scrolling page');
+{
+  const { default: App } = await import('../src/App.tsx');
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  const appRoot = createRoot(host);
+  await act(async () => {
+    appRoot.render(
+      React.createElement(BuildProvider, null, React.createElement(App)),
+    );
+  });
+  const q = (sel) => host.querySelector(sel);
+  const qa = (sel) => [...host.querySelectorAll(sel)];
+
+  ok(q('.tabnav') === null && qa('.tab').length === 0, 'no tabs anywhere');
+  ok(q('.clan-strip') !== null, 'bloodline strip present above the tree');
+  ok(qa('.clan-chip').length >= 16, `clan chips rendered (${qa('.clan-chip').length})`);
+  ok(q('#tree .bsk') !== null, 'skill tree section is the main block');
+  ok(q('#modes') !== null, 'modes section follows the tree');
+  ok(q('#traits') !== null, 'traits section present');
+  ok(q('#gear') !== null, 'gear section present');
+  ok(q('#summary') !== null, 'build summary at the bottom');
+
+  // Modes: requirement checklists split available vs locked
+  const lockedCards = qa('.mode-card.locked');
+  ok(lockedCards.length > 0, `${lockedCards.length} modes not yet available for this build`);
+  ok(
+    q('.mode-card.locked .req-list .unmet') !== null,
+    'locked modes list their missing requirements (red ✗ rows)',
+  );
+  ok(
+    qa('.mode-card:not(.locked)').length > 0,
+    `${qa('.mode-card:not(.locked)').length} modes available right now`,
+  );
+
+  // Armor: stat cards with cost/health/chakra rows, selectable
+  const armorCards = qa('.armor-card');
+  ok(armorCards.length === 27, `all ${armorCards.length} armor pieces listed`);
+  ok(
+    qa('.armor-card .stat-row.stat-cost').length > 0,
+    'armor cards show a cost row',
+  );
+  const moon = armorCards.find((c) => c.textContent.includes('Moon Rags'));
+  ok(
+    moon !== undefined &&
+      moon.textContent.includes('Chakra regeneration') &&
+      moon.textContent.includes('Health'),
+    'armor cards show health/chakra stat rows',
+  );
+  await act(async () => {
+    armorCards[0].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  });
+  ok(
+    q('.armor-card.selected') !== null,
+    'clicking an armor card equips it',
+  );
+
+  await act(async () => { appRoot.unmount(); });
+  host.remove();
+}
+
 console.log(failures === 0 ? '\nALL TESTS PASSED' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

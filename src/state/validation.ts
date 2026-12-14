@@ -9,6 +9,7 @@ import { PATHS, pathById } from '../data/paths';
 import { moveById } from '../data/moves';
 import { modeById } from '../data/modes';
 import { weaponById } from '../data/traits';
+import { armorById } from '../data/armor';
 
 const addItem = (items: Record<string, number>, name: string) => {
   items[name] = (items[name] ?? 0) + 1;
@@ -171,6 +172,18 @@ export const validate = (state: BuildState): ValidationIssue[] => {
       severity: 'warning',
       message: `${weapon.name} needs the ${pathById(weapon.pathId)?.name ?? weapon.pathId} path.`,
       fix: { kind: 'path', id: weapon.pathId },
+    });
+  }
+
+  // ── Armor vs clan ────────────────────────────────────────────────────
+  const armor = armorById(state.armor);
+  if (armor?.exclusiveClan && state.clan !== armor.exclusiveClan) {
+    issues.push({
+      severity: 'warning',
+      message: `${armor.name} is ${clanById(armor.exclusiveClan)?.name}-exclusive — your clan is ${
+        clan?.name ?? 'unset'
+      }.`,
+      fix: { kind: 'clan', id: armor.exclusiveClan },
     });
   }
 

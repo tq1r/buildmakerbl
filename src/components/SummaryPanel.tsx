@@ -4,6 +4,7 @@ import { pathById } from '../data/paths';
 import { moveById } from '../data/moves';
 import { modeById } from '../data/modes';
 import { traitById, weaponById } from '../data/traits';
+import { armorById } from '../data/armor';
 import { suggestionsFor } from '../state/validation';
 
 function Meter({
@@ -42,6 +43,7 @@ export function SummaryPanel() {
   const { state, totals, issues, dispatch } = useBuild();
   const clan = clanById(state.clan);
   const weapon = weaponById(state.weapon);
+  const armor = armorById(state.armor);
   const suggestions = suggestionsFor(state);
 
   const errors = issues.filter((i) => i.severity === 'error');
@@ -61,6 +63,10 @@ export function SummaryPanel() {
         <div className="summary-line">
           <span className="muted">Weapon</span>
           <strong>{weapon ? weapon.name : '— not set —'}</strong>
+        </div>
+        <div className="summary-line">
+          <span className="muted">Armor</span>
+          <strong>{armor ? armor.name : '— not set —'}</strong>
         </div>
         <div className="summary-line">
           <span className="muted">Paths</span>

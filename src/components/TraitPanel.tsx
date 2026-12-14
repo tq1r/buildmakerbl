@@ -20,7 +20,7 @@ export function TraitPanel() {
   const shownFlaws = flaws.filter((t) => match(t.name, t.effect));
 
   return (
-    <section>
+    <section className="page-section" id="traits">
       <div className="section-head">
         <h2>Traits &amp; flaws</h2>
         <p>

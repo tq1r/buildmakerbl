@@ -16,6 +16,8 @@ interface Payload {
   t: string[];
   f: string[];
   w: string | null;
+  /** Armor id; optional so v1 links without it still decode. */
+  a?: string | null;
 }
 
 const b64urlEncode = (text: string): string => {
@@ -45,6 +47,7 @@ export const encodeBuild = (state: BuildState): string => {
     t: state.traits,
     f: state.flaws,
     w: state.weapon,
+    a: state.armor,
   };
   return b64urlEncode(JSON.stringify(payload));
 };
@@ -62,6 +65,7 @@ export const decodeBuild = (data: string): BuildState | null => {
       traits: Array.isArray(payload.t) ? payload.t : [],
       flaws: Array.isArray(payload.f) ? payload.f : [],
       weapon: payload.w ?? null,
+      armor: payload.a ?? null,
     };
   } catch {
     return null;

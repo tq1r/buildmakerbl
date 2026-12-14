@@ -101,6 +101,28 @@ export interface Weapon {
   effect: string;
 }
 
+export type ArmorTier = 'starter' | 'base' | 'ascended' | 'rank';
+
+export interface ArmorStat {
+  label: string;
+  value: string;
+}
+
+export interface Armor {
+  id: string;
+  name: string;
+  tier: ArmorTier;
+  /** Community nickname, e.g. "Itachi armor". */
+  tag?: string;
+  vendor: string;
+  /** Cost line: ryo, materials, rank, event currency… */
+  requires: string[];
+  stats: ArmorStat[];
+  note?: string;
+  /** Only equippable by this clan (e.g. Moon Rags → Otsutsuki). */
+  exclusiveClan?: string;
+}
+
 export interface BuildState {
   name: string;
   clan: string | null;
@@ -110,6 +132,7 @@ export interface BuildState {
   traits: string[];
   flaws: string[];
   weapon: string | null;
+  armor: string | null;
 }
 
 export interface SavedBuild {

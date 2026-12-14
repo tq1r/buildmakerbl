@@ -24,6 +24,7 @@ const EMPTY_BUILD: BuildState = {
   traits: [],
   flaws: [],
   weapon: null,
+  armor: null,
 };
 
 const LAST_KEY = 'bloodlines-last-v1';
@@ -40,6 +41,7 @@ export type BuildAction =
   | { type: 'toggleTrait'; id: string }
   | { type: 'toggleFlaw'; id: string }
   | { type: 'setWeapon'; id: string | null }
+  | { type: 'setArmor'; id: string | null }
   | { type: 'load'; state: BuildState }
   | { type: 'reset' };
 
@@ -133,6 +135,8 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       return { ...state, flaws: toggle(state.flaws, action.id) };
     case 'setWeapon':
       return { ...state, weapon: state.weapon === action.id ? null : action.id };
+    case 'setArmor':
+      return { ...state, armor: state.armor === action.id ? null : action.id };
     case 'load':
       return action.state;
     case 'reset':

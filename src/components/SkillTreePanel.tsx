@@ -255,7 +255,7 @@ export function SkillTreePanel() {
   };
 
   return (
-    <section className="bsk-section">
+    <section className="bsk-section page-section" id="tree">
       <div className="section-head">
         <h2>Skill tree</h2>
         <p>

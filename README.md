@@ -7,8 +7,11 @@ link.
 
 ## Features
 
-- **Clan picker** — all 15 bloodlines with published bonuses, perks and exclusives
-  (Otsutsuki's fifth Chakra Shard is applied automatically)
+One scrolling page — bloodline strip, then the skill tree, then everything that
+build unlocks as you scroll: modes, traits, gear, and the full summary.
+
+- **Bloodline strip** — all 15 clans as one-row chips with bonuses, perks and
+  exclusives underneath (Otsutsuki's fifth Chakra Shard is applied automatically)
 - **Interactive skill tree** — the full jutsu graph as a pannable/zoomable
   canvas (drag, scroll/pinch, **Return** recenters). Click a skill to add it
   *and everything on the way from Substitution*; click again to drop it with
@@ -19,14 +22,17 @@ link.
   last build; branches with unpublished costs are excluded from totals
 - **Budget validation** — Chakra Shard cap (4 / 5), 5,000 Ryo and 1,000 Acumen
   caps, a shopping list of every scroll and material, and age-ups needed
-- **Jutsu browser** — ~140 moves with search, type badges (Skill / Passive /
-  M1 / M2 / Ultimate), path locking and clan exclusives
-- **Modes & awakenings** — every documented awakening with its inputs, path and
-  clan requirements, and hard warnings (Red Gates Life Force drain, etc.)
+- **Available modes** — every documented awakening split into *available now*
+  vs *not available yet*, each card carrying a requirement checklist (path ✓/✗,
+  clan ✓/✗) plus inputs and hard warnings (Red Gates Life Force drain, etc.)
 - **Traits & flaws** — all 29 traits and 15 flaw cards with their effects
+- **Armor** — all 27 armor pieces with cost, vendor, and the full stat panel
+  (health, chakra, speed, damage, resistance) straight from the in-game tooltips
 - **Weapons** — 13 weapons with shops, path and schematic requirements
-- **Shareable links** — the build encodes into the URL hash (`#b=…`), no backend
-- **Local saves** — name and persist builds in localStorage
+- **Shareable links** — the whole build (armor included) encodes into the URL
+  hash (`#b=…`), no backend
+- **Local saves** — name and persist builds in localStorage, and your last
+  working build is restored automatically
 
 ## Run it
 
