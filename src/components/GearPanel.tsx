@@ -60,6 +60,15 @@ function ArmorCard({ armor }: { armor: Armor }) {
         ))}
         {armor.note && <p className="muted small armor-note">{armor.note}</p>}
       </div>
+
+      {armor.image && (
+        <img
+          className="armor-panel"
+          src={armor.image}
+          alt={`In-game tooltip — ${armor.name}`}
+          loading="lazy"
+        />
+      )}
     </button>
   );
 }

@@ -413,6 +413,9 @@ export function SkillTreePanel() {
               <div className="bsk-box bsk-title">{openMove.name}</div>
               <div className="bsk-box bsk-card-body">
                 <div className="bsk-card-left">
+                  {openId && ICONS[openId] && (
+                    <img className="bsk-card-icon" src={ICONS[openId]} alt="" />
+                  )}
                   <div
                     className={`bsk-card-state ${
                       openSelected ? 'in' : openLock.locked ? 'lock' : ''

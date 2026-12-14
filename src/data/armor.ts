@@ -30,6 +30,7 @@ export const ARMORS: Armor[] = [
   // ── Base armors ───────────────────────────────────────────────────────
   {
     id: 'assassins-kimono',
+    image: '/armor/assassins-kimono.png',
     name: "Assassin's Kimono",
     tier: 'base',
     vendor: 'Sorythia or Biyo Bay',
@@ -62,6 +63,7 @@ export const ARMORS: Armor[] = [
   // ── Ascended armors ───────────────────────────────────────────────────
   {
     id: 'peacemaker',
+    image: '/armor/peacemaker.png',
     name: 'Peacemaker',
     tier: 'ascended',
     tag: 'Itachi armor',
@@ -75,6 +77,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'fighters-outfit',
+    image: '/armor/fighters-outfit.png',
     name: "Fighter's Outfit",
     tier: 'ascended',
     tag: 'Lee armor',
@@ -88,6 +91,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'wanderers-outfit',
+    image: '/armor/wanderers-outfit.png',
     name: "Wanderer's Outfit",
     tier: 'ascended',
     vendor: 'Oasis',
@@ -101,6 +105,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'senju-armor',
+    image: '/armor/senju-armor.png',
     name: 'Senju Armor',
     tier: 'ascended',
     vendor: 'Fort Mello',
@@ -113,6 +118,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'biyo-armor',
+    image: '/armor/biyo-armor.png',
     name: 'Biyo Armor',
     tier: 'ascended',
     vendor: 'Biyo Bay',
@@ -126,6 +132,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'thunder-cloak',
+    image: '/armor/thunder-cloak.png',
     name: 'Thunder Cloak',
     tier: 'ascended',
     vendor: 'Fort Mello',
@@ -139,6 +146,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'slithering-outfit',
+    image: '/armor/slithering-outfit.png',
     name: 'Slithering Outfit',
     tier: 'ascended',
     tag: 'Snakeskin armor',
@@ -153,6 +161,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'martial-artist',
+    image: '/armor/martial-artist.png',
     name: 'Martial Artist',
     tier: 'ascended',
     vendor: "Elder's Residence",
@@ -167,6 +176,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'haku-outfit',
+    image: '/armor/haku-outfit.png',
     name: 'Haku Outfit',
     tier: 'ascended',
     tag: 'Haku Armor',
@@ -183,6 +193,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'shisui-outfit',
+    image: '/armor/shisui-outfit.png',
     name: 'Shisui Outfit',
     tier: 'ascended',
     vendor: 'Under the Expanse bridge',
@@ -198,6 +209,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'moon-rags',
+    image: '/armor/moon-rags.png',
     name: 'Moon Rags',
     tier: 'ascended',
     vendor: 'Ghostlight Cavern',
@@ -211,6 +223,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'reanimated-cloak',
+    image: '/armor/reanimated-cloak.png',
     name: 'Reanimated Cloak',
     tier: 'ascended',
     vendor: "Orochi's Hideout",
@@ -224,6 +237,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'orange-jumpsuit',
+    image: '/armor/orange-jumpsuit.png',
     name: 'Orange Jumpsuit',
     tier: 'ascended',
     tag: 'Naruto Ember armor',
@@ -240,6 +254,7 @@ export const ARMORS: Armor[] = [
   },
   {
     id: 'avengers-outfit',
+    image: '/armor/avengers-outfit.png',
     name: "Avenger's Outfit",
     tier: 'ascended',
     tag: 'Sasuke Ember armor',

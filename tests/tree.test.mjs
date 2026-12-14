@@ -367,12 +367,38 @@ console.log('C. App = one scrolling page');
       moon.textContent.includes('Health'),
     'armor cards show health/chakra stat rows',
   );
+  ok(
+    moon !== undefined && moon.querySelector('.armor-panel') !== null,
+    'armor cards show the original in-game tooltip panel from the wiki',
+  );
+  ok(
+    armorCards.filter((c) => c.querySelector('.armor-panel')).length === 15,
+    'all 15 wiki tooltip panels are attached',
+  );
   await act(async () => {
     armorCards[0].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
   });
   ok(
     q('.armor-card.selected') !== null,
     'clicking an armor card equips it',
+  );
+
+  // Skill card shows its wiki icon when one exists
+  const subNode = q('.bsk-node[data-id="substitution"]');
+  await act(async () => {
+    subNode.dispatchEvent(
+      new dom.window.MouseEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch' }),
+    );
+  });
+  const pe = (type) => {
+    const ev = new dom.window.MouseEvent(type, { bubbles: true, pointerId: 1 });
+    Object.defineProperty(ev, 'pointerType', { value: 'touch' });
+    return ev;
+  };
+  await act(async () => { subNode.dispatchEvent(pe('pointerup')); });
+  ok(
+    q('.bsk-card .bsk-card-icon') !== null,
+    'skill card shows the wiki icon for iconed skills',
   );
 
   await act(async () => { appRoot.unmount(); });

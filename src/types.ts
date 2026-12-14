@@ -121,6 +121,8 @@ export interface Armor {
   note?: string;
   /** Only equippable by this clan (e.g. Moon Rags → Otsutsuki). */
   exclusiveClan?: string;
+  /** Original in-game tooltip panel captured by the wiki. */
+  image?: string;
 }
 
 export interface BuildState {

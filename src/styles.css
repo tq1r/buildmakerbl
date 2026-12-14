@@ -1563,3 +1563,35 @@ h4 {
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* ── Wiki imagery ────────────────────────────────────────────────────── */
+
+/* Original in-game tooltip panel captured by the wiki, under armor stats */
+.armor-panel {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Skill icon on the tree's skill card */
+.bsk-card-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bsk-card-icon {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+}
+.bsk-card-meta {
+  margin-left: auto;
+}

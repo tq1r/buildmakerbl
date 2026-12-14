@@ -27,7 +27,8 @@ build unlocks as you scroll: modes, traits, gear, and the full summary.
   clan ✓/✗) plus inputs and hard warnings (Red Gates Life Force drain, etc.)
 - **Traits & flaws** — all 29 traits and 15 flaw cards with their effects
 - **Armor** — all 27 armor pieces with cost, vendor, and the full stat panel
-  (health, chakra, speed, damage, resistance) straight from the in-game tooltips
+  (health, chakra, speed, damage, resistance); 15 of them also show the
+  original in-game tooltip panel captured by the wiki
 - **Weapons** — 13 weapons with shops, path and schematic requirements
 - **Shareable links** — the whole build (armor included) encodes into the URL
   hash (`#b=…`), no backend
@@ -45,6 +46,12 @@ Then open the printed local URL. `npm run build` produces a static bundle in
 `dist/` you can host anywhere (GitHub Pages, Netlify, Cloudflare Pages…), and
 `npm test` runs the skill-tree integration tests (reducer semantics + a jsdom
 render of the tree).
+
+## Wiki imagery
+
+Skill icons in the tree and the original in-game tooltip panels under armor
+stats are the wiki's own image assets (the Bloodlines wiki preview page and
+its armor reference), fetched into `public/icons/` and `public/armor/`.
 
 ## Data sources
 
