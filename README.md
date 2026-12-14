@@ -1,1 +1,61 @@
-# buildmakerbl
+# Bloodlines Build Maker
+
+A community build planner for **Bloodlines** (Roblox), inspired by the Deepwoken
+build makers: pick a clan, plan skill-tree paths against the real budget caps,
+select jutsu, modes, traits, flaws and a weapon, then share the whole build as a
+link.
+
+## Features
+
+- **Clan picker** — all 15 bloodlines with published bonuses, perks and exclusives
+  (Otsutsuki's fifth Chakra Shard is applied automatically)
+- **Skill-tree planner** — the 17 shard-funded paths with full costs (Ryo,
+  Fragments, Acumen, scrolls, materials), plus the free Core tree and the five
+  undocumented-cost branches (Asumai, Bow, Genjutsu, Wood, Ice) marked `?`
+- **Budget validation** — Chakra Shard cap (4 / 5), 5,000 Ryo and 1,000 Acumen
+  caps, a shopping list of every scroll and material, and age-ups needed
+- **Jutsu browser** — ~140 moves with search, type badges (Skill / Passive /
+  M1 / M2 / Ultimate), path locking and clan exclusives
+- **Modes & awakenings** — every documented awakening with its inputs, path and
+  clan requirements, and hard warnings (Red Gates Life Force drain, etc.)
+- **Traits & flaws** — all 29 traits and 15 flaw cards with their effects
+- **Weapons** — 13 weapons with shops, path and schematic requirements
+- **Shareable links** — the build encodes into the URL hash (`#b=…`), no backend
+- **Local saves** — name and persist builds in localStorage
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the printed local URL. `npm run build` produces a static bundle in
+`dist/` you can host anywhere (GitHub Pages, Netlify, Cloudflare Pages…).
+
+## Data sources
+
+Game data is seeded from the community-maintained sources below (snapshot
+Sept–Dec 2026). Numbers change between patches — always verify in game:
+
+- [bloodlines-wiki.pages.dev](https://bloodlines-wiki.pages.dev/) — jutsu
+  reference, awakening reference, trait directory, currencies, unlock flow
+- [Forgotten Stories Bloodlines field guide](https://forgottenstories.org/bloodlines/)
+  — path cost tables, clan bonus tables, modes grouped by function
+- The legacy Bloodlines Trello board (pre-Oct 2026 graphics update)
+
+Not affiliated with the game, its developers, or Roblox.
+
+## Editing the data
+
+All game data lives in plain TypeScript modules under `src/data/`:
+
+| File | Contents |
+| --- | --- |
+| `clans.ts` | 15 clans: bonuses, perks, shard caps, exclusives |
+| `paths.ts` | Skill-tree paths with costs and move lists |
+| `moves.ts` | Every move with type, description, conflicts |
+| `modes.ts` | Awakenings with requirements, inputs, warnings |
+| `traits.ts` | 29 traits, 15 flaws, 13 weapons |
+
+Edit those files and the planner, validation and share links all update.
