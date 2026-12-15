@@ -6,3 +6,4 @@ dist/
 google_drive/
 tests/.tree.bundle.mjs
 image-search/
+.vercel/

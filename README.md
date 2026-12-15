@@ -35,6 +35,17 @@ build unlocks as you scroll: modes, traits, gear, and the full summary.
 - **Local saves** — name and persist builds in localStorage, and your last
   working build is restored automatically
 
+## Deploy (Vercel)
+
+The repo is configured for Vercel — connect it and it builds itself:
+
+1. Push this branch to GitHub.
+2. In Vercel: **Add New → Project → Import** this repo.
+   Vercel detects Vite automatically (`vercel.json` pins framework, `npm run build`,
+   and `dist` as the output; the rewrite keeps deep links on the SPA).
+3. Deploy. Share links (`…/#b=…`) and saved builds work as-is — everything is
+   client-side, no server or env vars needed.
+
 ## Run it
 
 ```bash
