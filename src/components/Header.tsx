@@ -20,7 +20,8 @@ export function Header() {
   return (
     <header className="header">
       <div className="brand">
-        <span className="brand-mark">刃</span>
+        <img className="brand-logo" src="/logo-bloodlines.webp" alt="Bloodlines" />
+        <img className="header-pet" src="/sharingan-pet.gif" alt="" title="Wiki pet" />
         <div>
           <h1>Bloodlines Build Maker</h1>
           <p>Plan your slot before you spend a single Shard</p>

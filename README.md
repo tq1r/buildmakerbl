@@ -47,6 +47,20 @@ Then open the printed local URL. `npm run build` produces a static bundle in
 `npm test` runs the skill-tree integration tests (reducer semantics + a jsdom
 render of the tree).
 
+## Assets from the wiki preview capture (MHTML)
+
+The reference capture the builder was checked against (`google_drive/…Interactive Preview….mhtml`)
+ships its own assets, now wired in:
+
+- `public/logo-bloodlines.webp` — Bloodlines logo in the header.
+- `public/sharingan-pet.gif` — the wiki's pet, next to the header logo.
+- `public/tree-bg.png` — the wiki's `Background.png`, fixed page backdrop under a dark tint.
+- The **tree's entire `.bsk-*` skin** is the preview's own stylesheet (extracted from the
+  capture), verbatim: purple panel, copper-bordered square nodes, light beam, foldable
+  **Your Build** box (left), skill card (right-bottom), Return / zoom / **Fullscreen** tools,
+  the Otsutsuki 5-cap checkbox, and the ≤720px mobile query — plus the inline SVG currency
+  icons (Ryu / Shard / Fragments / item) and the Chakra Heart image lifted from its markup.
+
 ## Wiki imagery
 
 Skill icons in the tree and the original in-game tooltip panels under armor

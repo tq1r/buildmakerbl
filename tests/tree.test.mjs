@@ -336,6 +336,15 @@ console.log('C. App = one scrolling page');
   ok(q('.clan-strip') !== null, 'bloodline strip present above the tree');
   ok(qa('.clan-chip').length >= 16, `clan chips rendered (${qa('.clan-chip').length})`);
   ok(q('#tree .bsk') !== null, 'skill tree section is the main block');
+  ok(q('.bsk-beam') !== null, 'reference light beam rendered');
+  ok(q('.bsk-tools .bsk-wide') !== null, 'Fullscreen control present');
+  ok(
+    qa('.bsk-cost svg').length >= 4,
+    `wiki currency icons in Your Build (${qa('.bsk-cost svg').length} svgs)`,
+  );
+  ok(q('.bsk-otsu') !== null, 'Otsutsuki 5-cap indicator present');
+  ok(q('.brand-logo') !== null, 'wiki logo in the header');
+  ok(q('.header-pet') !== null, 'wiki pet gif in the header');
   ok(q('#modes') !== null, 'modes section follows the tree');
   ok(q('#traits') !== null, 'traits section present');
   ok(q('#gear') !== null, 'gear section present');
