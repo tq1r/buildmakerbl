@@ -59,6 +59,20 @@ const pruneLostPaths = (before: BuildState, after: BuildState): string[] =>
     return after.moves.some((m) => moveById(m)?.pathId === p);
   });
 
+/**
+ * Branch costs a skill's prerequisite chain still needs paid for.
+ * A path stays closed until its Chakra Shards are explicitly spent on it.
+ */
+export const missingPaths = (id: string, funded: Iterable<string>): string[] => {
+  const have = funded instanceof Set ? funded : new Set(funded);
+  const missing = new Set<string>();
+  for (const m of [...ancestorsOf(id), id]) {
+    const p = moveById(m)?.pathId;
+    if (p && p !== 'core' && !have.has(p)) missing.add(p);
+  }
+  return [...missing];
+};
+
 export function buildReducer(state: BuildState, action: BuildAction): BuildState {
   switch (action.type) {
     case 'setName':
@@ -85,17 +99,14 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       // Permalock: refuse to add a move that conflicts with one already picked.
       const conflict = (move.conflictsWith ?? []).find((c) => state.moves.includes(c));
       if (conflict) return state;
+      // A branch stays closed until its shards are paid — no auto-funding.
+      if (missingPaths(action.id, state.paths).length > 0) return state;
       // Adding brings the whole prerequisite chain from Substitution.
       const moves = state.moves.slice();
       for (const m of [...ancestorsOf(action.id), action.id]) {
         if (!moves.includes(m)) moves.push(m);
       }
-      const paths = state.paths.slice();
-      for (const m of moves) {
-        const p = moveById(m)?.pathId;
-        if (p && p !== 'core' && !paths.includes(p)) paths.push(p);
-      }
-      return { ...state, moves, paths };
+      return { ...state, moves };
     }
     case 'applyTreeChange': {
       // Enforce tree semantics regardless of caller: adds pull ancestors,
@@ -108,20 +119,23 @@ export function buildReducer(state: BuildState, action: BuildAction): BuildState
       for (const m of action.addMoves) {
         for (const a of ancestorsOf(m)) addSet.add(a);
       }
+      // Branch costs resolve first: explicit adds win, empties get pruned.
+      const paths0 = state.paths.filter((p) => !action.removePaths.includes(p));
+      for (const p of action.addPaths) if (!paths0.includes(p)) paths0.push(p);
+      // A selection whose whole chain is funded (explicit addPaths count)
+      // lands; one touch of a closed branch and the whole add is refused.
+      const funded0 = new Set(paths0);
+      const gated =
+        addSet.size === 0 ||
+        [...addSet].every((m) => missingPaths(m, funded0).length === 0);
       let moves = state.moves.filter((m) => !removeSet.has(m));
-      for (const m of addSet) if (!moves.includes(m)) moves.push(m);
-      const after = { ...state, moves };
+      if (gated) for (const m of addSet) if (!moves.includes(m)) moves.push(m);
       // Drop branches that lost all their moves (caller's removePaths plus
       // any branch emptied by this change); reservations without moves stay.
-      const lost = pruneLostPaths(state, after);
-      let paths = state.paths.filter(
-        (p) => !action.removePaths.includes(p) && !lost.includes(p),
-      );
-      // Every selected move must have its branch paid for.
-      for (const m of moves) {
-        const p = moveById(m)?.pathId;
-        if (p && p !== 'core' && !paths.includes(p)) paths.push(p);
-      }
+      // pruneLostPaths returns the paths that SURVIVE.
+      const survivors = new Set(pruneLostPaths(state, { ...state, moves }));
+      for (const p of action.addPaths) survivors.add(p);
+      const paths = paths0.filter((p) => survivors.has(p));
       return { ...state, moves, paths };
     }
     case 'clearTree':

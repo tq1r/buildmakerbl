@@ -1159,6 +1159,21 @@ h4 {
   cursor: not-allowed;
 }
 
+.bsk-node.is-lock:not(.is-on) {
+  opacity: 0.6;
+  filter: grayscale(0.35);
+}
+
+.bsk-card-btn.unlock {
+  color: rgb(89, 201, 214);
+}
+.bsk-card-btn.unlock:hover:not(:disabled) {
+  border-color: rgb(89, 201, 214);
+}
+.bsk-card-btn.unlock:disabled {
+  color: rgb(224, 96, 92);
+}
+
 .bsk-build-btns .accent {
   color: rgb(227, 198, 109);
   border-color: rgb(122, 88, 69);

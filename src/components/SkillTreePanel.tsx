@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useBuild } from '../state/BuildContext';
+import { useBuild, missingPaths } from '../state/BuildContext';
 import {
   ICONS,
   NODE_BY_ID,
@@ -54,6 +54,8 @@ type View = { k: number; tx: number; ty: number };
 interface LockInfo {
   locked: boolean;
   reason?: string;
+  /** Present ⇒ the skill's branches are closed until their shards are paid. */
+  missingPaths?: string[];
 }
 
 export function SkillTreePanel() {
@@ -217,6 +219,24 @@ export function SkillTreePanel() {
   const lockInfo = (id: string): LockInfo => {
     const move = moveById(id);
     if (!move) return { locked: false };
+    // A branch stays closed until its Chakra Shards are explicitly spent.
+    if (!selected.has(id)) {
+      const missing = missingPaths(id, state.paths);
+      if (missing.length > 0) {
+        const costs = missing.map((p) => pathById(p)?.shardCost ?? null);
+        const shards = costs.some((c) => c === null)
+          ? '?'
+          : String(costs.reduce<number>((a, b) => a + (b ?? 0), 0));
+        const names = missing.map((p) => pathById(p)?.name ?? p).join(' + ');
+        return {
+          locked: true,
+          missingPaths: missing,
+          reason: `${names} path${missing.length > 1 ? 's are' : ' is'} locked — ${shards} Chakra Shard${
+            shards === '1' ? '' : 's'
+          } to unlock.`,
+        };
+      }
+    }
     if (id === 'izanagi') {
       return { locked: true, reason: 'Needs an open Sharingan eye on a Danzo Arm.' };
     }
@@ -287,6 +307,12 @@ export function SkillTreePanel() {
   const openMove = openId ? moveById(openId) : null;
   const openLock = openId ? lockInfo(openId) : { locked: false };
   const openSelected = openId ? selected.has(openId) : false;
+  const openMissing = openSelected ? [] : (openLock.missingPaths ?? []);
+  const unlockShards = openMissing.some((p) => pathById(p)?.shardCost == null)
+    ? null
+    : openMissing.reduce((sum, p) => sum + (pathById(p)?.shardCost ?? 0), 0);
+  const unlockBlocked =
+    unlockShards != null && totals.shards + unlockShards > totals.shardCap;
 
   // ── Derived build numbers ────────────────────────────────────────────
   const hearts = totals.items['Chakra Heart'] ?? 0;
@@ -511,20 +537,42 @@ export function SkillTreePanel() {
               {openLock.locked && openLock.reason && (
                 <div className="bsk-box bsk-card-lock">{openLock.reason}</div>
               )}
-              <button
-                type="button"
-                className={`bsk-box bsk-card-btn ${openSelected ? 'remove' : ''} ${
-                  openLock.locked ? 'is-off' : ''
-                }`}
-                disabled={openLock.locked}
-                onClick={() => openId && activate(openId)}
-              >
-                {openLock.locked
-                  ? 'LOCKED'
-                  : openSelected
-                    ? 'REMOVE'
-                    : 'ADD TO BUILD'}
-              </button>
+              {openMissing.length > 0 ? (
+                <button
+                  type="button"
+                  className={`bsk-box bsk-card-btn unlock ${unlockBlocked ? 'is-off' : ''}`}
+                  disabled={unlockBlocked}
+                  title={openMissing.map((p) => pathById(p)?.name ?? p).join(', ')}
+                  onClick={() =>
+                    dispatch({
+                      type: 'applyTreeChange',
+                      addPaths: openMissing,
+                      addMoves: [],
+                      removeMoves: [],
+                      removePaths: [],
+                    })
+                  }
+                >
+                  {unlockBlocked
+                    ? `SHARD CAP ${totals.shards}/${totals.shardCap} REACHED`
+                    : `UNLOCK — ${unlockShards ?? '?'} SHARD${unlockShards === 1 ? '' : 'S'}`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={`bsk-box bsk-card-btn ${openSelected ? 'remove' : ''} ${
+                    openLock.locked ? 'is-off' : ''
+                  }`}
+                  disabled={openLock.locked}
+                  onClick={() => openId && activate(openId)}
+                >
+                  {openLock.locked
+                    ? 'LOCKED'
+                    : openSelected
+                      ? 'REMOVE'
+                      : 'ADD TO BUILD'}
+                </button>
+              )}
             </div>
           )}
 

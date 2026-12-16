@@ -13,10 +13,14 @@ build unlocks as you scroll: modes, traits, gear, and the full summary.
 - **Bloodline strip** — all 15 clans as one-row chips with bonuses, perks and
   exclusives underneath (Otsutsuki's fifth Chakra Shard is applied automatically)
 - **Interactive skill tree** — the full jutsu graph as a pannable/zoomable
-  canvas (drag, scroll/pinch, **Return** recenters). Click a skill to add it
-  *and everything on the way from Substitution*; click again to drop it with
-  anything branching off. Skills on **red lines** are locked (clan exclusives,
-  the Infusion Time ↔ Gold Infusions permalock, Izanagi) and can't be added.
+  canvas (drag, scroll/pinch, **Return** recenters). **Every branch starts
+  closed**: clicking a skill opens its card with an *Unlock — N Shards* button
+  that pays the branch cost first (the cap — 4, or 5 for Otsutsuki — gates
+  every unlock). Once funded, click a skill to add it *and everything on the
+  way from Substitution*; click again to drop it with anything branching off
+  (an emptied branch refunds its shards). Skills on **red lines** are locked
+  (unfunded branches, clan exclusives, the Infusion Time ↔ Gold Infusions
+  permalock, Izanagi) and can't be added.
   The **Your Build** box totals Ryu, Chakra Shards (4 cap, 5 for Otsutsuki),
   Fragments, Hearts and quest items, with **Copy Link** and autosave of your
   last build; branches with unpublished costs are excluded from totals

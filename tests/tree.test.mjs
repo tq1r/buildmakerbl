@@ -75,20 +75,42 @@ console.log('A. reducer');
     flaws: [],
     weapon: null,
   };
+  const chainPaths = (id) => [
+    ...new Set(
+      [...ancestorsOf(id), id]
+        .map((m) => moveById(m)?.pathId)
+        .filter((p) => p && p !== 'core'),
+    ),
+  ];
 
-  // A1: toggleMove opens its branch automatically
+  // A1: a closed branch refuses the move outright
   let s = buildReducer(base, { type: 'toggleMove', id: 'chidori' });
-  const chidoriPath = moveById('chidori').pathId;
   ok(
-    s.moves.includes('chidori') && s.paths.includes(chidoriPath),
-    `toggleMove adds move + its ${chidoriPath} branch`,
+    s.moves.length === 0 && s.paths.length === 0,
+    'toggleMove refuses a move from an unfunded branch',
   );
 
-  // A2: removing the last move of a branch prunes the branch cost
+  // A2: paying for the branch opens it
+  const chidoriPaths = chainPaths('chidori');
+  for (const p of chidoriPaths) s = buildReducer(s, { type: 'addPath', id: p });
+  ok(
+    chidoriPaths.every((p) => s.paths.includes(p)),
+    `unlocking funds its ${chidoriPaths.length} branches (${chidoriPaths.join(', ')})`,
+  );
   s = buildReducer(s, { type: 'toggleMove', id: 'chidori' });
   ok(
-    !s.moves.includes('chidori') && !s.paths.includes(chidoriPath),
-    'removing the move prunes its lightning branch',
+    s.moves.includes('chidori') && chidoriPaths.every((p) => s.paths.includes(p)),
+    'funded branch lets the move (and its chain) in',
+  );
+
+  // A3: removing the move prunes its now-empty branch; ancestors stay
+  s = buildReducer(s, { type: 'toggleMove', id: 'chidori' });
+  const lightningPath = moveById('chidori').pathId;
+  ok(!s.moves.includes('chidori'), 'removing drops the move + descendants');
+  ok(
+    !s.paths.includes(lightningPath) &&
+      chidoriPaths.filter((p) => p !== lightningPath).every((p) => s.paths.includes(p)),
+    'the emptied branch loses its shard cost; funded ancestor branches keep theirs',
   );
   ok(
     s.moves.length > 0 &&
@@ -96,13 +118,13 @@ console.log('A. reducer');
     `ancestors stay (${s.moves.length}) and every live branch still has a move`,
   );
 
-  // A3: infusions conflict is a hard no-op in the reducer
+  // A4: infusions conflict is a hard no-op (both core — no branch gate)
   s = buildReducer(base, { type: 'toggleMove', id: 'increased-infusion-time' });
   const before = JSON.stringify(s);
   s = buildReducer(s, { type: 'toggleMove', id: 'gold-infusions' });
   ok(JSON.stringify(s) === before, 'conflicting move (Gold vs Infusion Time) is refused');
 
-  // A4: applyTreeChange selects ancestors with their paths
+  // A5: applyTreeChange won't pull moves from a closed branch
   s = buildReducer(base, {
     type: 'applyTreeChange',
     addMoves: ['blinding-strike'],
@@ -110,22 +132,28 @@ console.log('A. reducer');
     removeMoves: [],
     removePaths: [],
   });
+  ok(
+    s.moves.length === 0 && s.paths.length === 0,
+    'applyTreeChange with no branch funding is refused',
+  );
+  s = buildReducer(s, {
+    type: 'applyTreeChange',
+    addMoves: ['blinding-strike'],
+    addPaths: ['sword'],
+    removeMoves: [],
+    removePaths: [],
+  });
   const want = [...ancestorsOf('blinding-strike'), 'blinding-strike'];
   ok(
     want.every((m) => s.moves.includes(m)),
-    `selecting Blinding Strike picks up ${want.length} ancestors (${want.slice(0, 4).join(', ')}, …)`,
+    `…but with the branch paid it picks up ${want.length} ancestors (${want.slice(0, 4).join(', ')}, …)`,
   );
-  const wantPaths = [
-    ...new Set(
-      want.map((m) => moveById(m)?.pathId).filter((p) => p && p !== 'core'),
-    ),
-  ];
   ok(
-    wantPaths.every((p) => s.paths.includes(p)),
-    `…and their branch costs (${wantPaths.join(', ')})`,
+    s.paths.length === 1 && s.paths[0] === 'sword',
+    'exactly the paid branch — no auto-funding of others',
   );
 
-  // A5: applyTreeChange deselect removes descendants and empties branches
+  // A6: applyTreeChange deselect removes descendants and empties branches
   const removed = descendantsOf('blinding-strike');
   s = buildReducer(s, {
     type: 'applyTreeChange',
@@ -155,7 +183,7 @@ console.log('A. reducer');
   );
 }
 
-// A6: a branch reserved without moves (summary fix) survives unrelated edits
+// A7: a branch reserved without moves (summary fix) survives unrelated edits
 {
   const base = {
     name: 't',
@@ -216,27 +244,53 @@ const tap = (el, opts = {}) => {
 };
 const nodeEl = (id) => container.querySelector(`.bsk-node[data-id="${id}"]`);
 
-// B1: desktop click selects node + full ancestor chain
-tap(nodeEl('blinding-strike'));
-ok(nodeEl('blinding-strike').className.includes('is-on'), 'click selects the node');
-const chain = ancestorsOf('blinding-strike');
+// click helper — jsdom does not synthesize clicks from pointer events
+const click = (el) =>
+  act(() => el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })));
+
+// B1: a closed branch blocks the click; the card offers the shard unlock
+tap(nodeEl('chidori'));
+ok(!nodeEl('chidori').className.includes('is-on'), 'closed branch: click does not select');
+ok(nodeEl('chidori').className.includes('is-lock'), 'closed node renders locked');
+ok(
+  $('.bsk-card') !== null && $('.bsk-card').textContent.includes('Chidori'),
+  'click still opens its card',
+);
+ok(
+  $('.bsk-card-lock') !== null && $('.bsk-card-lock').textContent.includes('locked'),
+  'card explains which paths are closed',
+);
+ok(
+  $('.bsk-card-btn').textContent.includes('UNLOCK') && !$('.bsk-card-btn').disabled,
+  'card offers the shard unlock',
+);
+ok(
+  $('.bsk-card-btn').textContent.includes('4'),
+  'unlock price shown (4 branches × 1 shard)',
+);
+click($('.bsk-card-btn'));
+ok(
+  $('.bsk-card-btn').textContent.includes('ADD TO BUILD'),
+  'after paying, the card flips to ADD TO BUILD',
+);
+ok($('.bsk-card-lock') === null, 'paying clears the lock notice');
+click($('.bsk-card-btn')); // ADD TO BUILD via card
+ok(nodeEl('chidori').className.includes('is-on'), 'card ADD TO BUILD selects');
+const chain = ancestorsOf('chidori');
 ok(
   chain.every((m) => nodeEl(m)?.className.includes('is-on')),
-  `click also selects every ancestor (${chain.length} nodes: ${chain.join(', ')})`,
+  `card add also picks up the ancestor chain (${chain.length} nodes)`,
 );
-ok(
-  $('.bsk-lines g.is-on') !== null,
-  'edges into selected nodes turn accent-colored (is-on)',
-);
+ok($('.bsk-lines g.is-on') !== null, 'edges into selected nodes turn accent-colored (is-on)');
 ok(
   $('.bsk-count').textContent.includes(String(chain.length + 1)),
   `Your Build shows ${chain.length + 1} skills`,
 );
 
 // B2: desktop click again removes node + descendants
-tap(nodeEl('blinding-strike'));
-ok(!nodeEl('blinding-strike').className.includes('is-on'), 'second click deselects');
-const gone = descendantsOf('blinding-strike');
+tap(nodeEl('chidori'));
+ok(!nodeEl('chidori').className.includes('is-on'), 'second click deselects');
+const gone = descendantsOf('chidori');
 ok(
   gone.every((m) => !nodeEl(m)?.className.includes('is-on')),
   `…and every descendant (${gone.length} nodes)`,
@@ -246,11 +300,11 @@ ok(
   `ancestors stay selected (${chain.length} skills remain)`,
 );
 
-// B3: Infusion Time is already in the build (it is an ancestor of Blinding
-//     Strike from B1) — so Gold Infusions must be red-locked right now.
+// B3: core conflicts — Infusion Time vs Gold Infusions (no branch gate)
+tap(nodeEl('increased-infusion-time'));
 ok(
   nodeEl('increased-infusion-time').className.includes('is-on'),
-  'Infusion Time still in build (ancestor from B1)',
+  'Infusion Time (core) selects without any unlock',
 );
 const gold = nodeEl('gold-infusions');
 ok(gold.className.includes('is-lock'), 'Gold Infusions is locked while Infusion Time is in');
@@ -268,27 +322,44 @@ ok(
   'card button reads LOCKED and is disabled',
 );
 
-// B4: touch tap opens the card but does not toggle until Add to Build
+// B4: touch tap opens the card; the Genjutsu branch is closed until paid
 tap(nodeEl('izanagi'), { pointerType: 'touch' });
 ok(
   $('.bsk-card').textContent.includes('Izanagi'),
   'touch tap opens the skill card',
 );
 ok(!nodeEl('izanagi').className.includes('is-on'), 'touch tap does not select by itself');
-tap($('.bsk-card-btn'));
 ok(
-  $('.bsk-card-btn').disabled === true,
-  'Izanagi card add is disabled (needs Sharingan on a Danzo Arm)',
+  $('.bsk-card-btn').textContent.includes('UNLOCK'),
+  'Genjutsu branch is closed (cost not recorded → ? shards)',
+);
+click($('.bsk-card-btn'));
+ok(
+  $('.bsk-card-btn').disabled === true &&
+    $('.bsk-card-btn').textContent.includes('LOCKED'),
+  'after funding Genjutsu, Izanagi itself is still LOCKED (Sharingan/Danzo)',
 );
 
-// B5: background click closes the card; card shows state for selected skill
-tap(nodeEl('chidori'));
-tap($('.bsk-card-btn')); // ADD TO BUILD via card
-ok(nodeEl('chidori').className.includes('is-on'), 'card ADD TO BUILD selects');
+// B5: the last shard slot funds Sword… then the cap slams shut
+tap(nodeEl('blinding-strike'));
 ok(
-  ancestorsOf('chidori').every((m) => nodeEl(m)?.className.includes('is-on')),
-  'card add also picks up the ancestor chain',
+  $('.bsk-card-btn').textContent.includes('UNLOCK — 1 SHARD') &&
+    !$('.bsk-card-btn').disabled,
+  'final shard slot still open (3/4 spent on chidori branches)',
 );
+click($('.bsk-card-btn'));
+ok(
+  $('.bsk-card-btn').textContent.includes('ADD TO BUILD'),
+  'spending the last slot funds Sword (exactly at cap)',
+);
+// Lightning was refunded when Chidori left in B2 — reopening needs a 5th shard
+tap(nodeEl('chidori'));
+ok(
+  $('.bsk-card-btn').disabled === true &&
+    $('.bsk-card-btn').textContent.includes('SHARD CAP'),
+  `full shard cap blocks the next unlock (button: ${$('.bsk-card-btn').textContent})`,
+);
+ok(!nodeEl('chidori').className.includes('is-on'), 'and the node stays unselected');
 tap($('.bsk-view'), { x: 5, y: 5 });
 ok($('.bsk-card') === null, 'clicking empty space closes the card');
 
@@ -296,7 +367,7 @@ ok($('.bsk-card') === null, 'clicking empty space closes the card');
 await new Promise((r) => setTimeout(r, 500));
 const saved = dom.window.localStorage.getItem('bloodlines-last-v1');
 ok(
-  saved !== null && JSON.parse(saved).moves.includes('chidori'),
+  saved !== null && JSON.parse(saved).moves.includes('increased-infusion-time'),
   'last build autosaved to localStorage',
 );
 
@@ -339,8 +410,8 @@ console.log('C. App = one scrolling page');
   ok(q('.bsk-beam') !== null, 'reference light beam rendered');
   ok(q('.bsk-tools .bsk-wide') !== null, 'Fullscreen control present');
   ok(
-    qa('.bsk-cost svg').length >= 4,
-    `wiki currency icons in Your Build (${qa('.bsk-cost svg').length} svgs)`,
+    qa('.bsk-cost-rows .bsk-cost').length === 4 && qa('.bsk-cost-rows svg').length >= 3,
+    `wiki currency rows in Your Build (${qa('.bsk-cost-rows .bsk-cost').length} rows, ${qa('.bsk-cost-rows svg').length} inline svgs + heart img)`,
   );
   ok(q('.bsk-otsu') !== null, 'Otsutsuki 5-cap indicator present');
   ok(q('.brand-logo') !== null, 'wiki logo in the header');
